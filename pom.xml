@@ -20,7 +20,7 @@
 
         <!-- Spring Boot 3.3.x -->
         <spring-boot.version>3.3.2</spring-boot.version>
-        <spring-cloud.version>2023.0.3</spring-cloud.version>
+        <spring-cloud.version>2026.0.1</spring-cloud.version>
 
         <!-- Database -->
         <postgresql.version>42.7.3</postgresql.version>
