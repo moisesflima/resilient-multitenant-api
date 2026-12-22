@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: customer-api
+  datasource:
+    url: jdbc:postgresql://localhost:5436/customer_db
+    username: ${DB_USERNAME:customer_user}
+    password: ${DB_PASSWORD:customer_pass}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    show-sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER_URI:}
+
+server:
+  port: 8081
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+jwt:
+  secret: ${JWT_SECRET:demo-secret-key-for-poc-only-change-in-production}
+  issuer-uri: ${JWT_ISSUER_URI:}
+
+logging:
+  level:
+    com.example: DEBUG
+    org.springframework.security: DEBUG
+  pattern:
+    correlation: "[%X{X-Correlation-ID:-} %X{X-Tenant-ID:-}] "
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} ${LOG_LEVEL_PATTERN:-%5p} %X{X-Correlation-ID:-} %X{X-Tenant-ID:-} [%t] %c{1.} - %m%n"
