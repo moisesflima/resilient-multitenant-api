@@ -1,0 +1,103 @@
+version: '3.8'
+
+services:
+  # PostgreSQL for Customer API
+  customer-db:
+    image: postgres:16-alpine
+    container_name: multitenant-customer-db
+    ports:
+      - "5436:5432"
+    environment:
+      POSTGRES_DB: customer_db
+      POSTGRES_USER: customer_user
+      POSTGRES_PASSWORD: customer_pass
+    volumes:
+      - customer-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U customer_user -d customer_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - multitenant-network
+
+  # Redis for rate limiting
+  redis:
+    image: redis:7-alpine
+    container_name: multitenant-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - multitenant-network
+
+  # Keycloak for JWT/OIDC (optional - for production-like auth)
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0
+    container_name: multitenant-keycloak
+    ports:
+      - "8088:8080"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USER: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_DB: dev-file
+    command: start-dev
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health/ready"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+    networks:
+      - multitenant-network
+    profiles:
+      - keycloak
+
+  # Prometheus for metrics
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: multitenant-prometheus
+    ports:
+      - "9092:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    networks:
+      - multitenant-network
+
+  # Grafana for dashboards
+  grafana:
+    image: grafana/grafana:10.4.0
+    container_name: multitenant-grafana
+    ports:
+      - "3002:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./grafana/datasources:/etc/grafana/provisioning/datasources
+    depends_on:
+      - prometheus
+    networks:
+      - multitenant-network
+
+networks:
+  multitenant-network:
+    driver: bridge
+
+volumes:
+  customer-db-data:
+  redis-data:
+  prometheus-data:
+  grafana-data:

@@ -1,0 +1,80 @@
+{
+  "dashboard": {
+    "title": "Multi-Tenant API Overview",
+    "tags": ["multitenant", "gateway", "resilience"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "title": "Request Rate by Service",
+        "type": "graph",
+        "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "sum by (service, uri) (rate(http_server_requests_seconds_count[5m]))",
+            "legendFormat": "{{service}} - {{uri}}"
+          }
+        ]
+      },
+      {
+        "title": "Error Rate by Service",
+        "type": "graph",
+        "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "sum by (service, status) (rate(http_server_requests_seconds_count{status=~\"5..\"}[5m]))",
+            "legendFormat": "{{service}} - {{status}}"
+          }
+        ]
+      },
+      {
+        "title": "Latency p95 by Service",
+        "type": "graph",
+        "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, sum by (service, le) (rate(http_server_requests_seconds_bucket[5m])))",
+            "legendFormat": "{{service}}"
+          }
+        ]
+      },
+      {
+        "title": "Circuit Breaker States",
+        "type": "stat",
+        "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "resilience4j_circuitbreaker_state",
+            "legendFormat": "{{name}} - {{state}}"
+          }
+        ]
+      },
+      {
+        "title": "Rate Limit Hits",
+        "type": "graph",
+        "gridPos": {"x": 0, "y": 16, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "rate(http_server_requests_seconds_count{status=\"429\"}[5m])",
+            "legendFormat": "{{service}} - {{tenant}}"
+          }
+        ]
+      },
+      {
+        "title": "Tenant Request Distribution",
+        "type": "piechart",
+        "gridPos": {"x": 12, "y": 16, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "sum by (tenant) (rate(http_server_requests_seconds_count[5m]))",
+            "legendFormat": "{{tenant}}"
+          }
+        ]
+      }
+    ],
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "refresh": "10s"
+  }
+}
