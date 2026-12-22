@@ -1,0 +1,98 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 5000
+        response-timeout: 10s
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+    loadbalancer:
+      retry:
+        enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER_URI:}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      lettuce:
+        pool:
+          max-active: 20
+          max-idle: 10
+          min-idle: 5
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,circuitbreakers,circuitbreakerevents
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      customer-api-cb:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+        slidingWindowType: COUNT_BASED
+      pricing-api-cb:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+  retry:
+    instances:
+      customer-api-retry:
+        maxAttempts: 2
+        waitDuration: 200ms
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+  timelimiter:
+    instances:
+      customer-api-tl:
+        timeoutDuration: 5s
+      pricing-api-tl:
+        timeoutDuration: 5s
+
+gateway:
+  cors:
+    allowed-origins: http://localhost:3000,http://localhost:8080
+  routes:
+    customer-api: ${CUSTOMER_API_URI:http://localhost:8081}
+    pricing-api: ${PRICING_API_URI:http://localhost:8082}
+
+jwt:
+  secret: ${JWT_SECRET:demo-secret-key-for-poc-only-change-in-production}
+  issuer-uri: ${JWT_ISSUER_URI:}
+
+logging:
+  level:
+    com.example: DEBUG
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.security: DEBUG
+    io.github.resilience4j: DEBUG
+  pattern:
+    correlation: "[%X{X-Correlation-ID:-} %X{X-Tenant-ID:-}] "
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} ${LOG_LEVEL_PATTERN:-%5p} %X{X-Correlation-ID:-} %X{X-Tenant-ID:-} [%t] %c{1.} - %m%n"
