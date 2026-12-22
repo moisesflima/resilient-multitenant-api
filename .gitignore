@@ -1,0 +1,86 @@
+# Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+*.rar
+hs_err_pid*
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Docker
+docker-compose.override.yml
+
+# Test reports
+**/target/surefire-reports/
+**/target/failsafe-reports/
+**/target/jacoco.exec
+
+# Coverage
+jacoco.exec
+*.ec
+
+# Dependency check
+dependency-check-report/
+
+# Maven wrapper
+.mvn/wrapper/maven-wrapper.jar
+
+# Generated sources
+**/target/generated-sources/
+**/target/generated-test-sources/
+
+# Checkstyle/SpotBugs/PMD cache
+**/target/checkstyle-cache*
+**/target/spotbugs*
+**/target/pmd*
+
+# Local development
+local-*/
+*.local.yml
+
+# Secrets (never commit!)
+*.pem
+*.key
+*.crt
+*.p12
+*.jks
+secrets/
+credentials/
+
+# Build artifacts
+*.tar
+*.tgz
+dist/
+build/
+out/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
