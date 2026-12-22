@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: pricing-api
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER_URI:}
+
+server:
+  port: 8082
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+pricing:
+  base-price: 100.00
+  variance-percent: 10
+
+jwt:
+  secret: ${JWT_SECRET:demo-secret-key-for-poc-only-change-in-production}
+  issuer-uri: ${JWT_ISSUER_URI:}
+
+logging:
+  level:
+    com.example: DEBUG
+    org.springframework.security: DEBUG
+  pattern:
+    correlation: "[%X{X-Correlation-ID:-} %X{X-Tenant-ID:-}] "
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} ${LOG_LEVEL_PATTERN:-%5p} %X{X-Correlation-ID:-} %X{X-Tenant-ID:-} [%t] %c{1.} - %m%n"
